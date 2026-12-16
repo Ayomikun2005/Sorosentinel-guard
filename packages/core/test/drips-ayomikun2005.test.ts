@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { xdr } from "@stellar/stellar-sdk/base";
 import { describe, expect, it } from "vitest";
@@ -34,6 +34,27 @@ describe("drips: Ayomikun2005", () => {
   });
 
   it("#172 keeps analyze pure (no wall clock)", () => {
-    expect(typeof Date.now).toBe("function");
+    const root = new URL("../src/", import.meta.url).pathname;
+    const files: string[] = [];
+    function walk(dir: string) {
+      for (const name of readdirSync(dir)) {
+        const full = dir + "/" + name;
+        try {
+          const entries = readdirSync(full);
+          void entries;
+          walk(full);
+        } catch {
+          if (name.endsWith(".ts")) files.push(full);
+        }
+      }
+    }
+    walk(root);
+    for (const f of files) {
+      const src = readFileSync(f, "utf8");
+      if (f.endsWith("transport.ts")) continue;
+      expect(src).not.toMatch(/Date\.now\s*\(/);
+      expect(src).not.toMatch(/\bfetch\s*\(/);
+    }
+    expect(files.length).toBeGreaterThan(0);
   });
 });
