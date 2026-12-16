@@ -38,6 +38,9 @@ export function decodeForAnalysis(envelopeBase64: string, networkPassphrase: str
   if (networkPassphrase.length === 0 || networkPassphrase.length > MAX_PASSPHRASE_LENGTH) {
     return { ok: false, status: "unanalyzable", reason: "invalid_network_passphrase" };
   }
+  if (/\s/.test(envelopeBase64)) {
+    return { ok: false, status: "unanalyzable", reason: "decode_failed" };
+  }
   try {
     return { ok: true, input: decodeUnchecked(envelopeBase64, networkPassphrase) };
   } catch {
